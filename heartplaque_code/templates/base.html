@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+
+    <title>Heart Plaque Detection System</title>
+    <meta content="A Machine Learning-based system for detecting heart plaque using Naive Bayes and LSSVM techniques." name="description">
+    <meta content="heart plaque detection, machine learning, Naive Bayes, LSSVM, cardiovascular health" name="keywords">
+
+    <!-- Favicons -->
+    <link href="{% static 'assets/img/favicon.png' %}" rel="icon">
+    <link href="{% static 'assets/img/apple-touch-icon.png' %}" rel="apple-touch-icon">
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        /* Internal CSS */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* Prevent scrollbars from 3D canvas */
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif; /* Modern, professional font */
+            color: #333; /* Dark text for readability */
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Place canvas behind content */
+        }
+
+        header {
+            background-image: linear-gradient(to right, #005B99, #00A8CC); /* Blue gradient for medical theme */
+            position: fixed;
+            width: 100%;
+            padding: 15px 0;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+        }
+
+        h1 {
+            margin: 0;
+            transition: transform 0.5s ease;
+            font-size: 24px;
+            font-family: 'Roboto', sans-serif;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .logo a {
+            text-decoration: none;
+            color: #fff;
+            padding: 5px 10px;
+            display: inline-block;
+        }
+
+        .logo a:hover {
+            transform: scale(1.05);
+            color: #E0F7FA;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+        }
+
+        nav ul {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            gap: 25px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: background 0.3s, transform 0.5s;
+            font-weight: 500;
+        }
+
+        nav a:hover {
+            background: #003087;
+            transform: scale(1.05);
+        }
+
+        main {
+            flex: 1;
+            padding-top: 80px;
+            overflow: auto;
+            background: rgba(255, 255, 255, 0.9); /* Semi-transparent for readability */
+            margin: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            z-index: 10; /* Ensure content is above 3D canvas */
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            background: #005B99;
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            padding: 12px;
+            cursor: pointer;
+            display: none;
+            transition: background 0.3s;
+            z-index: 100;
+        }
+
+        .back-to-top:hover {
+            background: #003087;
+        }
+
+        .back-to-top.show {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Three.js Canvas -->
+    <canvas id="three-canvas"></canvas>
+
+    <!-- Header -->
+    <header id="header">
+        <div class="container">
+            <h1 class="logo me-auto"><a href="#">Heart Plaque Detection System</a></h1>
+            <nav id="navbar" class="navbar">
+                <ul>
+                    <li><a class="nav-link active" href="{% url 'index' %}">Home</a></li>
+                    <li><a class="nav-link" href="{% url 'AdminLogin' %}">Admin</a></li>
+                    <li><a class="nav-link" href="{% url 'UserLogin' %}">User</a></li>
+                    <li><a class="nav-link" href="{% url 'UserRegister' %}">Register</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+   
+
+    <button class="back-to-top" onclick="scrollToTop()">↑</button>
+
+    <script>
+        // Three.js 3D Scene Setup
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('three-canvas'), alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        // Create a simple 3D heart-like geometry (torus knot for cardiovascular theme)
+        const geometry = new THREE.TorusKnotGeometry(10, 3, 100, 16);
+        const material = new THREE.MeshBasicMaterial({ color: 0xFF4C4C, wireframe: true }); // Red wireframe for heart theme
+        const torusKnot = new THREE.Mesh(geometry, material);
+        scene.add(torusKnot);
+
+        // Lighting
+        const light = new THREE.AmbientLight(0x404040); // Soft white light
+        scene.add(light);
+        const pointLight = new THREE.PointLight(0xffffff, 0.5);
+        pointLight.position.set(50, 50, 50);
+        scene.add(pointLight);
+
+        // Camera position
+        camera.position.z = 30;
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            torusKnot.rotation.x += 0.01;
+            torusKnot.rotation.y += 0.01;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+        });
+
+        // Back-to-top button functionality
+        window.onscroll = function () {
+            const backToTopButton = document.querySelector('.back-to-top');
+            if (document.body.scrollTop > 50 || document.documentElement.scrollTop > 50) {
+                backToTopButton.classList.add('show');
+            } else {
+                backToTopButton.classList.remove('show');
+            }
+        };
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+     
+</body>
+</html>
+ <main>
+        {% block contents %}
+        <!-- Dynamic content goes here -->
+        {% endblock %}
+    </main>

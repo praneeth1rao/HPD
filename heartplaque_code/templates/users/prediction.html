@@ -1,0 +1,98 @@
+{% extends 'users/userbase.html' %}
+{% load static %}
+
+{% block contents %}
+<!-- Section for Prediction -->
+<main>
+    <section class="prediction-section" id="prediction">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10 col-md-12 col-12">
+                    <div class="prediction-form p-4 rounded">
+                        <h2 class="mb-4">Make a Prediction</h2>
+                        <form method="post">
+                            {% csrf_token %}
+                            {{ form.as_p }}
+                            <button type="submit" class="btn btn-primary">Predict</button>
+                        </form>
+                    </div>
+                    {% if result %}
+                        <div class="prediction-results mt-4 p-4 rounded">
+                            <h3>Prediction Results</h3>
+                            <div class="card p-3">
+                                <p><strong>Predicted Class:</strong> {{ result }}</p>
+                                <p><strong>Model Used:</strong> {{ model_used }}</p>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<style>
+    /* Prediction Section Styles */
+    .prediction-section {
+        padding: 40px 0;
+    }
+
+    .prediction-form, .prediction-results {
+        background: rgba(255, 255, 255, 0.3); /* Semi-transparent background */
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .prediction-form h2, .prediction-results h3 {
+        color: #005B99;
+        font-weight: 700;
+    }
+
+    .prediction-form form {
+        margin-top: 20px;
+    }
+
+    .prediction-form p {
+        margin-bottom: 15px;
+    }
+
+    .prediction-form label {
+        font-size: 1.1rem;
+        color: #333;
+    }
+
+    .prediction-form input[type="number"], .prediction-form input[type="text"] {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 1rem;
+    }
+
+    .prediction-form button {
+        background: #005B99;
+        color: #fff;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+    .prediction-form button:hover {
+        background: #003087;
+    }
+
+    .prediction-results .card {
+        background: rgba(248, 249, 250, 0.5); /* Semi-transparent card */
+        border: none;
+        border-radius: 8px;
+    }
+
+    .prediction-results .text-primary {
+        color: #005B99 !important;
+    }
+</style>
+{% endblock %}

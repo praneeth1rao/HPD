@@ -1,0 +1,109 @@
+{% extends 'users/userbase.html' %}
+{% load static %}
+
+{% block contents %}
+<!-- Section for Model Training Results -->
+<main>
+    <section class="training-section" id="training">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10 col-md-12 col-12">
+                    <div class="training-results p-4 rounded text-center">
+                        <h2 class="mb-4">Train Model</h2>
+    
+                        {% if results %}
+                            <hr>
+                            <h3 class="mt-4 mb-3">Training Results</h3>
+                            {% for model, res in results.items %}
+                            <div class="card mb-4 p-3 shadow-sm">
+                                <h4 class="text-primary">{{ model }}</h4>
+
+                                <table class="table table-bordered mt-3">
+                                    <thead>
+                                        <tr>
+                                            <th>Metric</th>
+                                            <th>Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><b>Accuracy</b></td>
+                                            <td>{{ res.accuracy }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <h5 class="mt-3">Confusion Matrix</h5>
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th>Predicted 0</th>
+                                            <th>Predicted 1</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <th>Actual 0</th>
+                                            <td>{{ res.confusion_matrix.0.0 }}</td>
+                                            <td>{{ res.confusion_matrix.0.1 }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Actual 1</th>
+                                            <td>{{ res.confusion_matrix.1.0 }}</td>
+                                            <td>{{ res.confusion_matrix.1.1 }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% endfor %}
+
+                            <!-- Accuracy Plot -->
+                            
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<style>
+    /* Training Section Styles */
+    .training-section {
+        padding: 40px 0;
+    }
+
+    .training-results {
+        background: rgba(255, 255, 255, 0.3); /* Semi-transparent background */
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .training-results h2, .training-results h3 {
+        color: #005B99;
+        font-weight: 700;
+    }
+
+    .training-results .card {
+        background: rgba(248, 249, 250, 0.5); /* Semi-transparent card */
+        border: none;
+        border-radius: 8px;
+    }
+
+    .training-results .table {
+        margin-top: 20px;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .training-results .table thead th {
+        background: #005B99;
+        color: #fff;
+    }
+
+    .training-results .text-primary {
+        color: #005B99 !important;
+    }
+</style>
+{% endblock %}
